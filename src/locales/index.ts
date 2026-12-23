@@ -111,8 +111,24 @@ function getTranslations(lang: AvailableLanguage): Translations {
   const merged: Translations = langData
     ? _.merge({}, enData, langData)
     : enData;
-  cache[lang] = merged;
-  return merged;
+  // Rebrand display strings without changing translation keys or service names.
+  const brand = (value: unknown): unknown => {
+    if (typeof value === 'string') {
+      return value.replace(/PocketPal Plus/g, 'Astel Pro')
+        .replace(/PocketPal AI/g, 'Astel AI')
+        .replace(/PocketPal/g, 'Astel AI');
+    }
+    if (Array.isArray(value)) {
+      return value.map(brand);
+    }
+    if (value && typeof value === 'object') {
+      return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, brand(item)]));
+    }
+    return value;
+  };
+  const branded = brand(merged) as Translations;
+  cache[lang] = branded;
+  return branded;
 }
 
 // Expose cache keys for testing lazy-loading behavior
