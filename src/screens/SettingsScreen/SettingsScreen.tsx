@@ -357,6 +357,40 @@ export const SettingsScreen: React.FC = observer(() => {
         <ScrollView
           contentContainerStyle={styles.container}
           keyboardShouldPersistTaps="handled">
+          <Card elevation={0} style={styles.card}>
+            <Card.Title title="Astel AI" subtitle="Model performance profiles" />
+            <Card.Content>
+              <Text variant="bodySmall">
+                Choose a context budget for your next model load. Larger
+                contexts can use substantially more memory.
+              </Text>
+              <SegmentedButtons
+                style={styles.segmentedButtons}
+                value={['1024', '2048', '4096'].includes(contextSize) ? contextSize : ''}
+                onValueChange={value => {
+                  const size = Number(value);
+                  if (size < modelStore.MIN_CONTEXT_SIZE) {
+                    return;
+                  }
+                  debouncedUpdateStore.cancel();
+                  modelStore.setNContext(size);
+                  setContextSize(value);
+                  setIsValidInput(true);
+                }}
+                buttons={[
+                  {value: '1024', label: 'Lite', disabled: modelStore.MIN_CONTEXT_SIZE > 1024},
+                  {value: '2048', label: 'Balanced', disabled: modelStore.MIN_CONTEXT_SIZE > 2048},
+                  {value: '4096', label: 'Extended', disabled: modelStore.MIN_CONTEXT_SIZE > 4096},
+                ]}
+              />
+              <Text variant="bodySmall">
+                Lite: 1K · Balanced: 2K · Extended: 4K tokens.
+                Reload the model to apply changes. Hardware compatibility
+                depends on the selected model and available memory.
+              </Text>
+            </Card.Content>
+          </Card>
+
           {/* Model Initialization Settings */}
           <Card elevation={0} style={styles.card}>
             <Card.Title title={l10n.settings.modelInitializationSettings} />
